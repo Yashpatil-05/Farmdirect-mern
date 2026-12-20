@@ -1,40 +1,56 @@
-# FarmDirect - B2B Farm-to-Restaurant Platform
+# FarmDirect 🌾
 
-A MERN stack application that connects local farmers directly with restaurants for bulk vegetable ordering without middlemen.
+FarmDirect is a full-stack MERN web application that connects farmers directly with restaurants for bulk vegetable ordering without middlemen. Farmers can list their daily harvest with pricing and stock details, while restaurants can browse available produce and place bulk orders.
+
+---
 
 ## Features
-- Farmer Dashboard with live summary metrics (Today's Sales, Pending Payouts, Active Listings)
-- Quick Add Harvest form with category, minimum order quantity (MOQ), grade tag (Grade A / Grade B), and harvest cut-off time
-- Incoming Orders management workflow (`PENDING` -> `ACCEPTED` -> `READY_FOR_DISPATCH` -> `COMPLETED`)
-- REST APIs with validation and stock deduction on new orders
 
-## Tech Stack
-- MongoDB & Mongoose
-- Express.js
-- React.js (Vite + Tailwind CSS + Lucide Icons)
-- Node.js
+- **User Authentication:** Register and login functionality with role-based access (Farmer / Restaurant).
+- **Farmer Dashboard:**
+  - Add new harvest listings (vegetable name, category, available stock, minimum order quantity, rate per kg, grade, and harvest cut-off time).
+  - View and manage active harvest listings on the Overview dashboard.
+  - Delete listings when out of stock.
+  - View and update incoming restaurant order statuses.
+- **Restaurant Flow:**
+  - Browse available fresh produce listed by farmers.
+  - Place bulk orders respecting minimum order quantity (`minOrderKg`) and available stock (`stockKg`).
+- **Basic Validations & Error Handling:** Handles missing fields, invalid login credentials (`400`/`401`), and API errors with clear responses.
 
-## Folder Structure
-- `server/` - Express API, MongoDB config, Mongoose models, and routes
-- `client/` - React frontend dashboard
+---
 
-## Setup & Run Instructions
-1. Backend:
-   ```bash
-   cd server
-   cp .env.example .env
-   npm install
-   npm run dev
-   ```
-2. Frontend:
-   ```bash
-   cd client
-   npm install
-   npm run dev
-   ```
+## Technologies Used
 
-## AI Development Experience (Code0)
-Document 3-5 specific tasks where you used the Code0 VS Code Extension (`frigga.code0`), what you independently verified, and the final outcome:
-1. Task 1: ...
-2. Task 2: ...
-3. Task 3: ...
+- **Frontend:** React.js, Tailwind CSS
+- **Backend:** Node.js, Express.js
+- **Database:** MongoDB (local instance via Mongoose)
+- **Tools:** VS Code, Git, GitHub, Code0 (CodeZero VS Code Extension)
+
+---
+
+## Application Architecture
+
+```text
+farmdirect/
+├── client/          # React frontend (UI, forms, dashboards)
+│   └── src/
+│       └── components/
+│           └── QuickAddHarvest.jsx
+├── server/          # Node.js + Express backend (APIs, auth, DB models)
+│   ├── routes/
+│   ├── models/
+│   └── server.js
+├── .gitignore
+└── README.md
+
+---
+## Screenshots
+
+### Farmer Dashboard (Overview)
+![Farmer Dashboard](./screenshots/farmer-dashboard.png)
+
+### Restaurant Orders
+![Restaurant Orders](./screenshots/restaurant-orders.png)
+
+### Code0 VS Code Extension Usage
+![Code0 Chat](./screenshots/code0-chat.png)
