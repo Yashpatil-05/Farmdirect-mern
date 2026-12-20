@@ -1,0 +1,65 @@
+const express = require('express');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const User = require('../models/User');
+
+const router = express.Router();
+
+router.post('/register', async (req, res) => {
+  try {
+    const { name, email, password, role, orgName } = req.body;
+    if (!name || !email || !password || !role || !orgName) {
+      return res.status(400).json({ message: 'All fields are required' });
+    }
+    if (!['farmer', 'restaurant'].includes(role)) {
+      return res.status(400).json({ message: 'Invalid role' });
+    }
+    const exists = await User.findOne({ email: email.toLowerCase() });
+    if (exists) {
+      return res.status(409).json({ message: 'Email already registered' });
+    }
+    const passwordHash = await bcrypt.hash(password, 10);
+    const user = await User.create({ name, email, passwordHash, role, orgName });
+    const token = jwt.sign(
+      { id: user._id, role: user.role, orgName: user.orgName },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+    res.status(201).json({
+      token,
+      user: { id: user._id, name: user.name, email: user.email, role: user.role, orgName: user.orgName }
+    });
+  } catch (err) {
+    res.status(500).json({ message: 'Registration failed', error: err.message });
+  }
+});
+
+router.post('/login', async (req, res) => {
+  try {
+    const { email, password, role } = req.body;
+    const user = await User.findOne({ email: (email || '').toLowerCase() });
+    if (!user) {
+      return res.status(401).json({ message: 'Invalid credentials' });
+    }
+    if (role && user.role !== role) {
+      return res.status(403).json({ message: `Account is registered as ${user.role}` });
+    }
+    const match = await bcrypt.compare(password || '', user.passwordHash);
+    if (!match) {
+      return res.status(401).json({ message: 'Invalid credentials' });
+    }
+    const token = jwt.sign(
+      { id: user._id, role: user.role, orgName: user.orgName },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+    res.json({
+      token,
+      user: { id: user._id, name: user.name, email: user.email, role: user.role, orgName: user.orgName }
+    });
+  } catch (err) {
+    res.status(500).json({ message: 'Login failed', error: err.message });
+  }
+});
+
+module.exports = router;
